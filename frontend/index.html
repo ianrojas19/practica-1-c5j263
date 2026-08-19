@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suscripción al Curso</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="card">
+      <h2>Registro de Estudiantes</h2>
+      <p>Ingrese sus datos para suscribirse al laboratorio.</p>
+      <form id="subscriptionForm">
+        <div class="form-group">
+          <label for="name">Nombre Completo:</label>
+          <input type="text" id="name" required placeholder="Ej: Ana Brenes" />
+        </div>
+        <div class="form-group">
+          <label for="email">Correo Electrónico:</label>
+          <input
+            type="email"
+            id="email"
+            required
+            placeholder="ejemplo@correo.com"
+          />
+        </div>
+        <button type="submit">Enviar Registro</button>
+      </form>
+      <div id="responseContainer" class="response-container hidden">
+        <p id="responseText"></p>
+      </div>
+    </div>
+    <script>
+      const form = document.getElementById("subscriptionForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        // Construir el objeto JavaScript que será el JSON payload
+        const payload = {
+          nombre: name,
+          correo: email,
+        };
+        try {
+          // Realizar solicitud HTTP POST asíncrona al backend
+          const response = await fetch("/api/submit", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+          if (response.ok) {
+            const data = await response.json();
+            showResponse(data.message, false);
+          } else {
+            showResponse("Error: Código " + response.status, true);
+          }
+        } catch (error) {
+          showResponse("Error de red: No se conecta al servidor.", true);
+        }
+      });
+      function showResponse(message, isError) {
+        const container = document.getElementById("responseContainer");
+        const text = document.getElementById("responseText");
+        text.textContent = message;
+        container.classList.remove("hidden");
+        if (isError) {
+          container.classList.add("error");
+        } else {
+          container.classList.remove("error");
+        }
+      }
+    </script>
+  </body>
+</html>
